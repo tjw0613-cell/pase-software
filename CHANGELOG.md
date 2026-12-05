@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.0
+
+- Added `standardize_before_mask` to `associate()`. The default estimates
+  patient-specific module means and sample SDs before applying the cell mask,
+  matching the order in the manuscript. Pass `False` for PASE 1.1.x behavior.
+- Recorded the chosen standardization order and reference set in result
+  metadata. Ungated and single-gene association estimates are unchanged.
+
 ## 1.1.1
 
 - Corrected the environment commands for Windows, macOS and Linux.

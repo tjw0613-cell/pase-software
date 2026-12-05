@@ -68,6 +68,9 @@ individual intervals in the equal or random-effects forest plot.
 
 ## Saving tables and metadata
 
+`result.metadata` records `standardize_before_mask` and the cell population
+used to construct the score in `score_standardization`.
+
 ```python
 import json
 result.summary().to_csv("summary.tsv", sep="\t", index=False)

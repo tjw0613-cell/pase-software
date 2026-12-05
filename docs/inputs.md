@@ -39,28 +39,36 @@ retain one inference unit per independent patient. Missing IDs are an error.
 
 `cell_mask` is either a boolean `obs` column or a boolean vector in the same
 order as the cells. Strings such as `"False"`, numeric 0/1 values and missing
-mask values are rejected. Do not pre-subset the object if you want patients
-with zero selected cells to remain visible. Use `patient_ids` to add patients
-absent from the object entirely. All observed IDs remain in the output.
+mask values are rejected. All observed patient IDs remain in the output even
+when none of their cells satisfy the mask. Use `patient_ids` to retain patients
+whose cells were removed before calling PASE.
 
 ## Scores, covariates and missing values
 
 A string target selects one transformed gene. A list creates a score by
-standardizing each component within the patient's selected cells (sample
-standard deviation, `ddof=1`) and averaging the z scores. A measured constant
-gene contributes zero. A gene absent from `var_names` is an error.
+standardizing each component within the patient using its sample standard
+deviation (`ddof=1`) and averaging the z scores. A measured gene that is
+constant in the standardization population contributes zero. Missing genes
+raise an error.
 
-The order is fixed:
+By default, `standardize_before_mask=True` uses all cells in each patient's
+input with finite anchor and target expression to calculate means and standard
+deviations. The mask then defines which cells enter the association fit. Use
+this order to compare the ungated and gated associations on the same score.
+For example, provide an AnnData object already restricted to quality-filtered
+myeloid cells, and pass the outcome-detection gate as `cell_mask`. Include
+absent patients with `patient_ids` when you prefilter the reference population.
 
-1. Select cells using the mask.
-2. Remove cells with nonfinite anchor or target expression.
-3. Construct the patient's target score.
-4. Remove cells with nonfinite covariates.
-5. Residualize anchor and score using the same numeric covariates and intercept.
-6. Correlate the residual vectors and apply patient eligibility rules.
+Set `standardize_before_mask=False` to compute the score only from the
+mask-selected finite-expression cells, as in PASE 1.1.x. This is useful when
+the mask defines the population in which you want to standardize. The two
+settings agree for ungated fits and for single-gene string targets.
 
-No outcome-detection gate is applied. The input function accepts numeric
-covariates, including explicit dummy variables, but does not encode categories.
+In both orders, covariate complete-case filtering follows standardization.
+PASE residualizes the anchor and score on the same numeric covariates and
+intercept within each patient, then correlates the residuals and applies the
+eligibility rules. The caller supplies any outcome-detection gate. PASE accepts
+numeric covariates, including explicit dummy variables.
 For a categorical covariate, create numeric dummy variables with a reference
 category. Passing integer labels such as 0, 1 and 2 instead fits a numeric trend.
 Within each patient's complete cases, nuisance columns are centered and scaled

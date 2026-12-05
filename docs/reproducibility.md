@@ -8,10 +8,11 @@ scripts and the inputs used by those scripts.
 
 | Material | Where to find it | What it covers |
 |---|---|---|
-| PASE 1.1.1 software | [GitHub release](https://github.com/tjw0613-cell/pase-software/releases/tag/v1.1.1) and [PyPI](https://pypi.org/project/pase-framework/1.1.1/) | The reusable API and teaching dataset; documentation-only update of the 1.1.0 software used in the manuscript. |
+| PASE 1.2.0 software | [GitHub release](https://github.com/tjw0613-cell/pase-software/releases/tag/v1.2.0) and [PyPI](https://pypi.org/project/pase-framework/1.2.0/) | The reusable API and teaching dataset. The public API supports the manuscript's reference population and score-then-gate order. |
 | Simulation protocol 2.0.0 | [Zenodo 24010816](https://doi.org/10.5281/zenodo.24010816) | The design archived before the formal simulations. |
 | Core results and reproduction materials | [Zenodo 24015713](https://doi.org/10.5281/zenodo.24015713) | The subsequent software and results deposit; it includes PASE 1.1.0. |
 | Full 15-gene RNA analyses | [RNA workflow](https://github.com/tjw0613-cell/pase-reproducibility/tree/main/workflows/rna) | Input downloads, signature source, preprocessing, fitting and result comparisons for the three cohorts. |
+| Public API reproduction | [Example script](https://github.com/tjw0613-cell/pase-reproducibility/blob/main/workflows/h/public_api_example.py) and [workflow instructions](https://github.com/tjw0613-cell/pase-reproducibility/tree/main/workflows/h) | Compares the public API with archived patient effects and cohort summaries using caches built from the GEO data. |
 | Supplementary Data S1 and S2 | Files accompanying the revised manuscript | Detection-matched gene controls and the unequal-yield native count benchmark. These later analyses are not in the core-results DOI above. |
 
 The four-gene README example demonstrates the interface. The notebook uses
@@ -30,8 +31,7 @@ python -m pytest
 Tests cover independent calculation examples, sparse/dense parity, patient
 exclusions, cell duplication, model boundaries, input validation and lack of
 input mutation. The CI configuration requests Linux, macOS and Windows runs
-across Python versions. A workflow file is not evidence that those remote runs
-have passed; use the actual run logs for that claim.
+across Python versions. See the [CI run logs](https://github.com/tjw0613-cell/pase-software/actions/workflows/tests.yml).
 
 ## Run the tutorial
 

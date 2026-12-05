@@ -1,6 +1,6 @@
 # Reporting policy
 
-Version 1.1.0 uses the number of **eligible patients for the selected method**
+PASE uses the number of **eligible patients for the selected method**
 to decide what to report. The attempted cohort size cannot satisfy this check.
 These defaults are result-informed reporting choices, not validated guarantees.
 
@@ -41,10 +41,9 @@ registered floor-2/4/6 counts. This verifies the extraction of the policy
 evidence, not the statistical adequacy of the chosen reporting rules.
 
 The formal main workflow used a fixed 15-gene outcome and depth-only
-adjustment. Arbitrary API gene sets, covariates, normalization choices or
-outcome-dependent masks are outside a universal calibration claim. In
-particular, `cell_mask` is applied before within-patient score standardization;
-it does not reproduce the formal outcome gate applied after score construction.
+adjustment. Other choices of genes, covariates, normalization and cell masks
+can change coverage. PASE 1.2.0 defaults to standardizing before applying
+`cell_mask`, the order used in the manuscript's gated analysis.
 
 ## Planning MDE
 

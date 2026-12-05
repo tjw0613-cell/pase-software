@@ -61,6 +61,48 @@ def test_module_standardized_before_covariate_missingness():
     assert out.patients.iloc[0].n_complete == 30
 
 
+def test_masked_module_matches_preselection_scaling_and_legacy_order():
+    adata = fixture_data()
+    adata.obs.iloc[25:40, adata.obs.columns.get_loc("myeloid")] = False
+    adata.X[25:40, 1] *= 20
+    adata.X[26, 2] = np.nan
+    adata.X[0, 0] = np.inf
+    adata.obs.loc["cell1", "log_depth"] = np.nan
+    options = dict(covariates=["log_depth"], cell_mask="myeloid", min_cells=15)
+    default = pase.associate(adata, "A", ["B", "C", "constant"], "donor", **options)
+    legacy = pase.associate(adata, "A", ["B", "C", "constant"], "donor",
+                            standardize_before_mask=False, **options)
+    selected = np.arange(2, 25)
+    a = adata.X[:40]
+    expression_complete = np.isfinite(a).all(axis=1)
+    z = np.column_stack([np.ones(len(selected)), adata.obs.log_depth.to_numpy()[selected]])
+    results = []
+    for ref in (a[expression_complete, 1:3], a[1:25, 1:3]):
+        score = ((a[selected, 1:3] - ref.mean(axis=0)) / ref.std(axis=0, ddof=1)).sum(axis=1) / 3
+        pair = np.column_stack([a[selected, 0], score])
+        residuals = pair - z @ np.linalg.lstsq(z, pair, rcond=None)[0]
+        results.append(np.corrcoef(residuals.T)[0, 1])
+
+    assert default.patients.iloc[0].r == pytest.approx(results[0], abs=1e-13)
+    assert legacy.patients.iloc[0].r == pytest.approx(results[1], abs=1e-13)
+    assert abs(results[0] - results[1]) > 0.02
+    assert default.patients.iloc[0].n_selected == 25
+    assert default.patients.iloc[0].n_complete == legacy.patients.iloc[0].n_complete == 23
+    assert default.metadata["standardize_before_mask"] is True
+    assert legacy.metadata["standardize_before_mask"] is False
+    assert default.metadata["score_standardization"].startswith("All input cells")
+    assert legacy.metadata["score_standardization"].startswith("Mask-selected cells")
+    pd.testing.assert_frame_equal(default.patients.iloc[1:], legacy.patients.iloc[1:])
+
+
+def test_mask_standardization_only_changes_gene_list_scores():
+    adata = fixture_data()
+    adata.obs.iloc[30:40, adata.obs.columns.get_loc("myeloid")] = False
+    default = pase.associate(adata, "A", "B", "donor", cell_mask="myeloid")
+    legacy = pase.associate(adata, "A", "B", "donor", cell_mask="myeloid", standardize_before_mask=False)
+    pd.testing.assert_frame_equal(default.patients, legacy.patients)
+
+
 def test_equal_invariant_to_exact_donor_cell_duplication():
     adata = fixture_data()
     one = pase.associate(adata, "A", ["B", "C"], "donor", covariates=["log_depth"], min_patients=2)
@@ -197,7 +239,8 @@ def test_series_mask_index_must_match():
                                     {"target": ["A", "B"]}, {"min_cells": 1.5},
                                     {"min_patients": 1}, {"alpha": True},
                                     {"patient_ids": ["p0", "p0"]},
-                                    {"aggregate": "unknown"}])
+                                    {"aggregate": "unknown"},
+                                    {"standardize_before_mask": "False"}])
 def test_invalid_arguments_fail(kwargs):
     args = dict(anchor="A", target="B", patient_key="donor")
     args.update(kwargs)

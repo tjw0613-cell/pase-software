@@ -4,5 +4,5 @@ from .association import associate
 from .result import AssociationResult
 from . import datasets
 
-__version__ = "1.1.1"
+__version__ = "1.2.0"
 __all__ = ["associate", "AssociationResult", "datasets", "__version__"]

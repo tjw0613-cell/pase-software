@@ -92,7 +92,8 @@ def _partial_correlation(x, y, design):
     return correlation, rank, residual_df, None
 
 
-def _patient_effect(pid, indices, mask, expression, covariate_values, module, min_cells):
+def _patient_effect(pid, indices, mask, expression, covariate_values, module, min_cells,
+                    standardize_before_mask):
     selected = indices[mask[indices]]
     result = dict(patient_id=pid, n_total=len(indices), n_selected=len(selected),
                   n_expression_complete=0, n_complete=0, n_cells=0,
@@ -117,9 +118,13 @@ def _patient_effect(pid, indices, mask, expression, covariate_values, module, mi
     x = values[:, 0]
     if module:
         outcomes = values[:, 1:]
-        centered = outcomes - outcomes.mean(axis=0)
-        scale = outcomes.std(axis=0, ddof=1) if len(outcomes) > 1 else np.zeros(outcomes.shape[1])
-        varying = np.ptp(outcomes, axis=0) != 0
+        reference = outcomes
+        if standardize_before_mask and result["n_selected"] != len(indices):
+            patient_expression = expression[indices]
+            reference = patient_expression[np.isfinite(patient_expression).all(axis=1), 1:]
+        centered = outcomes - reference.mean(axis=0)
+        scale = reference.std(axis=0, ddof=1) if len(reference) > 1 else np.zeros(outcomes.shape[1])
+        varying = np.ptp(reference, axis=0) != 0
         standardized = np.divide(centered, scale, out=np.zeros_like(centered),
                                  where=varying & (scale > 0))
         y = standardized.mean(axis=1)
@@ -155,7 +160,7 @@ def _patient_effect(pid, indices, mask, expression, covariate_values, module, mi
 
 def associate(adata, anchor, target, patient_key, covariates=None, cell_mask=None,
               aggregate="equal", min_cells=30, min_patients=DEFAULT_MIN_PATIENTS, layer=None,
-              alpha=0.05, patient_ids=None, *, max_ci_width=0.2,
+              alpha=0.05, patient_ids=None, *, standardize_before_mask=True, max_ci_width=0.2,
               minimum_relevant_effect=None, planning_sd=None, planning_power=0.8,
               planning_sd_source=None):
     """Estimate an association within each patient and summarize across patients.
@@ -200,6 +205,14 @@ def associate(adata, anchor, target, patient_key, covariates=None, cell_mask=Non
     patient_ids : sequence, optional
         Additional patient IDs to retain even if they have no observed cells.
         Observed IDs are always retained. Output IDs are strings.
+    standardize_before_mask : bool, keyword-only, default True
+        Calculate the within-patient module means and sample SDs in all input
+        cells with finite anchor and target expression, then use ``cell_mask``
+        to select cells for fitting. Pass the intended reference population as
+        ``adata`` (for example, quality-filtered myeloid cells). Set False to
+        estimate module means and SDs in the selected cells, as in PASE 1.1.x.
+        This option affects masked analyses of gene lists. In both modes,
+        standardization precedes covariate complete-case filtering.
     max_ci_width : float or None, keyword-only, default 0.2
         Warn when an available cohort interval exceeds this correlation-scale
         width. Must be positive and finite; None disables this warning. The
@@ -228,8 +241,9 @@ def associate(adata, anchor, target, patient_key, covariates=None, cell_mask=Non
     Notes
     -----
     Cells with nonfinite anchor or target expression are excluded before module
-    construction. Nonfinite covariates are then excluded. There is no outcome
-    detection gate. Fisher variance is approximated as 1/(n-k-3), with k equal
+    construction. Nonfinite covariates are excluded when fitting the nuisance
+    models. An outcome-detection gate can be supplied as ``cell_mask``. Fisher
+    variance is approximated as 1/(n-k-3), with k equal
     to design rank minus one; its independent-cell assumptions may not hold for
     all single-cell data. Raw patient correlations remain visible when cohort
     inference is withheld. Inputs are not modified.
@@ -242,6 +256,9 @@ def associate(adata, anchor, target, patient_key, covariates=None, cell_mask=Non
     """
     min_cells = _integer(min_cells, "min_cells", 1)
     min_patients = _integer(min_patients, "min_patients", 2)
+    if not isinstance(standardize_before_mask, (bool, np.bool_)):
+        raise TypeError("standardize_before_mask must be a boolean.")
+    standardize_before_mask = bool(standardize_before_mask)
     if isinstance(alpha, (bool, np.bool_)) or not isinstance(alpha, Real) or not 0 < alpha < 1:
         raise ValueError("alpha must be a finite number strictly between zero and one.")
     (max_ci_width, minimum_relevant_effect, planning_sd,
@@ -310,7 +327,7 @@ def associate(adata, anchor, target, patient_key, covariates=None, cell_mask=Non
     for index, pid in enumerate(ids):
         groups[pid].append(index)
     records = [_patient_effect(pid, np.asarray(indices, dtype=int), selected_mask,
-                               expression, nuisance, module, min_cells)
+                               expression, nuisance, module, min_cells, standardize_before_mask)
                for pid, indices in groups.items()]
     # The statistical kernel retains the verified rank-aware Fisher variance
     # and equal-r / REML / HK calculations used by the standalone implementation.
@@ -385,13 +402,18 @@ def associate(adata, anchor, target, patient_key, covariates=None, cell_mask=Non
         warnings.append("EB intervals condition on fitted population parameters and omit their estimation uncertainty.")
     if patients.n_nonfinite_expression.sum() or patients.n_nonfinite_covariates.sum():
         warnings.append("Nonfinite expression or covariates excluded cells; see per-patient complete-case counts.")
+    score_standardization = "Not applicable to a single-gene target"
+    if module:
+        reference = "All input cells" if standardize_before_mask else "Mask-selected cells"
+        score_standardization = f"{reference} with finite anchor and all target genes; before covariate complete cases"
     metadata = dict(anchor=anchor, target_genes=targets,
                     target_label=targets[0] if not module else "mean z score (" + ", ".join(targets) + ")",
                     target_definition=target_definition,
                     target_score="within-patient mean z score; ddof=1; constant genes contribute zero" if module else "single transformed gene",
                     expression="Pretransformed input; no normalization performed",
                     expression_source="X" if layer is None else f"layers[{layer!r}]",
-                    score_standardization="Selected cells with finite anchor and all target genes; before covariate complete cases",
+                    standardize_before_mask=standardize_before_mask,
+                    score_standardization=score_standardization,
                     patient_key=patient_key, covariates=covariates, cell_mask=cell_mask if isinstance(cell_mask, str) else "provided vector" if cell_mask is not None else None,
                     covariate_standardization="Centered and scaled within patient complete cases; constant columns omitted",
                     aggregate=aggregate, min_cells=min_cells, min_patients=min_patients,

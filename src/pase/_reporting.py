@@ -14,15 +14,10 @@ DEFAULT_MIN_PATIENTS = 6
 SMALL_COHORT_WARNING_BELOW = 20
 VALIDATION_SCOPE = (
     "A simulation-informed reporting policy, not a calibration guarantee. "
-    "The default floor of six was a registered reporting candidate, not an "
-    "independently validated minimum for reliable inference. The warning below "
-    "20 eligible patients is a post-result risk flag; reaching 20 does not certify "
-    "coverage. The formal main simulation used a fixed 15-gene score and "
-    "depth-only adjustment. Arbitrary modules, covariates and masks in this API "
-    "are not covered by that validation. This API standardizes modules after "
-    "cell_mask selection; the formal outcome-gating experiment standardized "
-    "before its gate. The configurable interval-width tolerance is a reporting "
-    "preference, not a simulation-calibrated cutoff."
+    "The default floor of six and warning below 20 eligible patients were chosen "
+    "after examining the simulations. The formal main simulation used a fixed "
+    "15-gene score and depth-only adjustment. Coverage can differ with other "
+    "scores, covariates and masks. The interval-width tolerance is configurable."
 )
 MDE_SCOPE = (
     "Planning calculation for a two-sided one-sample t test of a zero equal-patient "
@@ -203,7 +198,7 @@ def add_reporting(summary, patients, metadata, *, max_ci_width,
             "small_cohort_warning_below": SMALL_COHORT_WARNING_BELOW,
             "width_tolerance": max_ci_width,
             "protocol_doi": "10.5281/zenodo.24010816",
-            "policy_basis": "registered candidate floor; post-result risk warning; configurable width preference",
+            "policy_basis": "simulation-informed reporting defaults and configurable width tolerance",
         },
     )
     metadata["warnings"].extend(messages)

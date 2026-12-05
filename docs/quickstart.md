@@ -7,14 +7,14 @@ Windows PowerShell:
 
 ```powershell
 python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install "pase-framework[tutorial]==1.1.1"
+.\.venv\Scripts\python.exe -m pip install "pase-framework[tutorial]==1.2.0"
 ```
 
 macOS or Linux:
 
 ```bash
 python3 -m venv .venv
-.venv/bin/python -m pip install "pase-framework[tutorial]==1.1.1"
+.venv/bin/python -m pip install "pase-framework[tutorial]==1.2.0"
 ```
 
 The package distribution is `pase-framework`; the Python module is `pase`.
@@ -42,7 +42,7 @@ This is an interface example using real cells, not a full-cohort analysis.
 The four-gene target demonstrates module input; the revised manuscript's main
 biological analysis uses a separately sourced 15-gene signature.
 
-Download [the tutorial notebook](https://github.com/tjw0613-cell/pase-software/blob/v1.1.1/examples/gse234933_quickstart.ipynb)
+Download [the tutorial notebook](https://github.com/tjw0613-cell/pase-software/blob/v1.2.0/examples/gse234933_quickstart.ipynb)
 into the working directory, then open it with JupyterLab:
 
 ```powershell

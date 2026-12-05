@@ -2,15 +2,17 @@
 
 ## Release records
 
-Version 1.1.1 corrects documentation and packaging. Statistical code, reporting
-defaults and bundled data are unchanged from 1.1.0, the version used for the
-manuscript analyses.
+Version 1.2.0 adds the `standardize_before_mask` option. Its default implements
+the manuscript's score-before-gate order. Set it to `False` to reproduce the
+masked module behavior of the 1.1 series.
+
+Version 1.1.1 corrected documentation and packaging for 1.1.0.
 
 Version 1.1.0 changes reporting defaults and adds precision warnings and a
-model-based planning MDE. See [the changelog](https://github.com/tjw0613-cell/pase-software/blob/v1.1.1/CHANGELOG.md)
+model-based planning MDE. See [the changelog](https://github.com/tjw0613-cell/pase-software/blob/v1.2.0/CHANGELOG.md)
 and [reporting policy](reporting-policy.md) before upgrading an existing workflow.
-Release artifacts are indexed on [PyPI](https://pypi.org/project/pase-framework/1.1.1/)
-and [GitHub](https://github.com/tjw0613-cell/pase-software/releases/tag/v1.1.1).
+Release artifacts are indexed on [PyPI](https://pypi.org/project/pase-framework/1.2.0/)
+and [GitHub](https://github.com/tjw0613-cell/pase-software/releases/tag/v1.2.0).
 Check the actual [release workflow results](https://github.com/tjw0613-cell/pase-software/actions/workflows/publish.yml)
 for cross-platform tests and upload status; the configuration alone is not proof
 that a run passed.
@@ -56,7 +58,7 @@ verify the project page, download the published distribution and repeat the
 quick example in a fresh environment using:
 
 ```bash
-python -m pip install pase-framework==1.1.1
+python -m pip install pase-framework==1.2.0
 ```
 
 Repeat the clean installation check for each future version before updating

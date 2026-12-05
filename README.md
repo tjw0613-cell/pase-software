@@ -8,30 +8,28 @@ for installation, the API and the statistical meaning of each parameter.
 ## Installation
 
 Use Python 3.10 or later in a fresh environment. Install the published release
-from [PyPI](https://pypi.org/project/pase-framework/1.1.1/):
+from [PyPI](https://pypi.org/project/pase-framework/1.2.0/).
 
 Windows PowerShell:
 
 ```powershell
 python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install pase-framework==1.1.1
+.\.venv\Scripts\python.exe -m pip install pase-framework==1.2.0
 ```
 
 macOS or Linux:
 
 ```bash
 python3 -m venv .venv
-.venv/bin/python -m pip install pase-framework==1.1.1
+.venv/bin/python -m pip install pase-framework==1.2.0
 ```
 
-These commands use the new environment directly; activation is not required.
-Version 1.1.1 updates the documentation and packaging only. Statistical code
-and bundled data are unchanged from 1.1.0, which was used for the manuscript.
+These commands run Python directly from the new environment.
 
 The distribution is named **pase-framework**, but the Python import is `pase`.
 The unrelated audio package named `pase` on PyPI uses the same import name;
 do not install both in one environment. The
-[v1.1.1 release](https://github.com/tjw0613-cell/pase-software/releases/tag/v1.1.1)
+[v1.2.0 release](https://github.com/tjw0613-cell/pase-software/releases/tag/v1.2.0)
 is also available on GitHub. For development, clone this repository and use
 `python -m pip install -e ".[test]"`.
 
@@ -57,12 +55,10 @@ Run it with `.\.venv\Scripts\python.exe quickstart.py` on Windows or
 `.venv/bin/python quickstart.py` on macOS/Linux. It prints the cohort summary
 and patient table and saves a forest plot as `association.pdf`.
 
-The bundled GSE234933 subset contains real cells and works without a download.
-The four-gene target above illustrates the interface; it is not the current
-manuscript's 15-gene signature. The
-[tutorial notebook](https://github.com/tjw0613-cell/pase-software/blob/v1.1.1/examples/gse234933_quickstart.ipynb)
-uses the 15-gene list on this small teaching subset. For the complete cohort
-analyses, use the [RNA workflow](https://github.com/tjw0613-cell/pase-reproducibility/tree/main/workflows/rna).
+The example uses four genes from the bundled GSE234933 teaching dataset.
+The [tutorial notebook](https://github.com/tjw0613-cell/pase-software/blob/v1.2.0/examples/gse234933_quickstart.ipynb)
+uses the manuscript's 15-gene score on the same subset. For the complete
+cohort analyses, use the [RNA workflow](https://github.com/tjw0613-cell/pase-reproducibility/tree/main/workflows/rna).
 See the [quick-start guide](https://pase-software.readthedocs.io/en/latest/quickstart.html)
 for notebook installation and execution.
 
@@ -81,6 +77,14 @@ genes. `associate` does not normalize raw counts.
 | `adata.obs["myeloid"]` | Boolean cell-selection column. Patients with no selected cells remain in the output. |
 | `anchor` | One gene name. |
 | `target` | One gene name, or a list whose within-patient gene z scores are averaged. |
+| `standardize_before_mask` | `True` uses all input cells with complete expression in each patient as the standardization reference. `False` uses the mask-selected cells. |
+
+For the gated manuscript analysis, supply the ungated myeloid population as
+the input and pass the detection gate as `cell_mask`. In version 1.2.0 the
+module score uses the same reference population in the ungated and gated fits
+by default. Set `standardize_before_mask=False` to recover the masked-score
+behavior of PASE 1.1.x. This option changes only the scaling of masked gene
+lists. See [score construction](https://pase-software.readthedocs.io/en/latest/inputs.html#scores-covariates-and-missing-values).
 
 Covariates enter a separate least-squares model for each patient, with an
 intercept. Encode categorical covariates as numeric dummy variables; integer
@@ -130,32 +134,31 @@ power, and is not provided for Fisher or EB targets.
 ## Reproduce the manuscript
 
 The [reproduction repository](https://github.com/tjw0613-cell/pase-reproducibility)
-contains figure commands and the full 15-gene RNA workflow. The software
-tutorial above is a smaller example, not a reproduction of all paper results.
+contains figure commands and the full 15-gene RNA workflow.
+The [public API example](https://github.com/tjw0613-cell/pase-reproducibility/blob/main/workflows/h/public_api_example.py)
+recreates the manuscript's RNA associations from the prepared cohort caches.
+Use the [workflow instructions](https://github.com/tjw0613-cell/pase-reproducibility/tree/main/workflows/h)
+to download the GEO data, build those caches and run the comparison.
 
 - [Simulation protocol, version 2.0.0](https://doi.org/10.5281/zenodo.24010816):
   the design archived before the formal simulations.
 - [Core results and reproducibility materials](https://doi.org/10.5281/zenodo.24015713):
   the subsequent code and results archive, including PASE 1.1.0.
-- Supplementary Data S1 and S2 accompany the revised manuscript. They contain
-  the detection-matched gene analysis and unequal-yield native count benchmark,
-  respectively, and are not included in the core-results DOI above.
+- Supplementary Data S1 contains the detection-matched gene analysis.
+  Supplementary Data S2 contains the unequal-yield native count benchmark.
 
 See [reproduction instructions](https://pase-software.readthedocs.io/en/latest/reproducibility.html)
 for the scope of each workflow and the software test commands.
 
 ## Citation
 
-For this code, cite the authors, PASE software version **1.1.1**, and its
-[release URL](https://github.com/tjw0613-cell/pase-software/releases/tag/v1.1.1).
+For this code, cite the authors, PASE software version **1.2.0**, and its
+[release URL](https://github.com/tjw0613-cell/pase-software/releases/tag/v1.2.0).
 Machine-readable author information is in
-[CITATION.cff](https://github.com/tjw0613-cell/pase-software/blob/v1.1.1/CITATION.cff).
-An earlier analysis archive is
-available at [Zenodo v3](https://doi.org/10.5281/zenodo.23032874); that DOI does
-not identify this 1.1.1 software release.
+[CITATION.cff](https://github.com/tjw0613-cell/pase-software/blob/v1.2.0/CITATION.cff).
 
 Code is distributed under the MIT License. The real-data example retains its
 source attribution and third-party terms; see
-[THIRD_PARTY_DATA.md](https://github.com/tjw0613-cell/pase-software/blob/v1.1.1/THIRD_PARTY_DATA.md).
+[THIRD_PARTY_DATA.md](https://github.com/tjw0613-cell/pase-software/blob/v1.2.0/THIRD_PARTY_DATA.md).
 Report software problems through [GitHub Issues](https://github.com/tjw0613-cell/pase-software/issues).
 
