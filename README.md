@@ -58,7 +58,7 @@ and patient table and saves a forest plot as `association.pdf`.
 The example uses four genes from the bundled GSE234933 teaching dataset.
 The [tutorial notebook](https://github.com/tjw0613-cell/pase-software/blob/v1.2.1/examples/gse234933_quickstart.ipynb)
 uses the manuscript's 15-gene score on the same subset. For the complete
-cohort analyses, use the [RNA workflow](https://github.com/tjw0613-cell/pase-reproducibility/tree/main/workflows/rna).
+cohort analyses, use the [RNA workflow](https://github.com/tjw0613-cell/pase-reproducibility/tree/workflow-v3.0.1/workflows/rna).
 See the [quick-start guide](https://pase-software.readthedocs.io/en/latest/quickstart.html)
 for notebook installation and execution.
 
@@ -144,27 +144,19 @@ power, and is not provided for Fisher or EB targets.
 
 ## Reproduce the manuscript
 
-The [reproduction repository](https://github.com/tjw0613-cell/pase-reproducibility)
-contains figure commands and the full 15-gene RNA workflow.
-Use a separate environment with PASE 1.2.0 for the
-[archived workflow](https://github.com/tjw0613-cell/pase-reproducibility/tree/workflow-v3.0.1),
-which checks the software version. Version 1.2.1 changes reporting only.
-The [public API example](https://github.com/tjw0613-cell/pase-reproducibility/blob/main/workflows/h/public_api_example.py)
-recreates the manuscript's RNA associations from the prepared cohort caches.
-Use the [workflow instructions](https://github.com/tjw0613-cell/pase-reproducibility/tree/main/workflows/h)
-to download the GEO data, build those caches and run the comparison.
+Use the software and the workflow that correspond to the analysis.
 
-- [Simulation protocol, version 2.0.0](https://doi.org/10.5281/zenodo.24010816):
-  the design archived before the formal simulations.
-- [Core results and reproducibility materials](https://doi.org/10.5281/zenodo.24015713):
-  the subsequent code and results archive, including PASE 1.1.0.
-- [Additional protocol 3.0](https://doi.org/10.5281/zenodo.24979657) and
-  [validation results](https://doi.org/10.5281/zenodo.25390936).
-- Supplementary Data S1 contains the detection-matched gene analysis.
-  Supplementary Data S2 contains the unequal-yield native count benchmark.
+| Task | Version and inputs |
+|---|---|
+| Verify the RNA results | The [original workflow](https://github.com/tjw0613-cell/pase-reproducibility/tree/workflow-v3.0.1) pins [PASE 1.2.0](https://pypi.org/project/pase-framework/1.2.0/). Follow the [GEO and cache instructions](https://github.com/tjw0613-cell/pase-reproducibility/tree/workflow-v3.0.1/workflows/h) before running the [API example](https://github.com/tjw0613-cell/pase-reproducibility/blob/workflow-v3.0.1/workflows/h/public_api_example.py). |
+| Inspect the reporting update | [PASE 1.2.1](https://pypi.org/project/pase-framework/1.2.1/) adds diagnostics and a reminder to assess heterogeneity. Keep this check in a separate environment. The estimators and interval calculations are unchanged. |
+| Check the original simulations | [Protocol 2.0.0](https://doi.org/10.5281/zenodo.24010816) defines the design. [Results v2](https://doi.org/10.5281/zenodo.24015713) includes the historical 1.1.0 distribution, the count and RNA archives, and balanced benchmarks. |
+| Reproduce comparison and validation tables | [Protocol 3.0](https://doi.org/10.5281/zenodo.24979657) and [results v3](https://doi.org/10.5281/zenodo.25390936) cover 344,000 comparison cohorts and 504,000 independent validation cohorts. Data File 4 records the designs and runs. |
+| Check the post hoc heterogeneity analysis | Use [workflow-v3.0.2](https://github.com/tjw0613-cell/pase-reproducibility/tree/workflow-v3.0.2) with Data File 31 from the revised submission. This check reconstructs Table S3J from archived summaries. It reuses a different set of 504,000 original cohorts. |
 
-See [reproduction instructions](https://pase-software.readthedocs.io/en/latest/reproducibility.html)
-for the scope of each workflow and the software test commands.
+The v3 results deposit includes Data Files 1–30. Data Files 1 and 2 contain the detection-matched gene analysis and the unequal-yield benchmark, respectively. The submitted Data File 3 groups tumour stages for 16 patients. The v3 deposit retains the original categories. Use the checksums for the edition in hand. Data File 31 is supplied separately from that deposit.
+
+See the [reproduction guide](docs/reproducibility.md) and [Heterogeneity and Box 1](docs/reporting-policy.md#heterogeneity-and-box-1). The packaged README on PyPI predates this documentation revision.
 
 ## Citation
 

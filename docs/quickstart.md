@@ -55,7 +55,7 @@ If you cloned the repository instead, use
 the 15-gene target and walks through normalization metadata, exclusions, the
 three summaries, threshold sensitivity and saving results. After installation,
 it needs neither network access nor a separate raw-data download. The
-[full-cohort RNA workflow](https://github.com/tjw0613-cell/pase-reproducibility/tree/main/workflows/rna)
+[full-cohort RNA workflow](https://github.com/tjw0613-cell/pase-reproducibility/tree/workflow-v3.0.1/workflows/rna)
 is separate; its inputs and computing requirements are larger.
 
 

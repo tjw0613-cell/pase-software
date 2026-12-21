@@ -18,7 +18,7 @@ precision tolerance; `None` disables that check. Selecting intervals on their
 observed width would change the reported subset, so a width warning does not
 remove an interval. All results retain `calibration_guaranteed=False` in metadata.
 
-## Interpreting the warnings
+## Heterogeneity and Box 1
 
 The software checks the contributor count and full interval width. The analyst
 assesses heterogeneity. Since 1.2.1, every reported cohort interval and every
@@ -26,6 +26,13 @@ set of individual EB estimates carries `heterogeneity_not_assessed`, including
 results from 20 or more contributors. This warning indicates that PASE has
 not classified the cohort. No SD, variance, I² or Q threshold selects a
 column in Box 1 or suppresses a result.
+
+The categories describe simulated effect distributions. Modest heterogeneity
+refers to a single normal component with Fisher-scale SD 0 or 0.10 and no
+opposing subgroup. Marked heterogeneity covers SD 0.20, two modes or a
+minority with opposing effects. The observed sample SD on the correlation
+scale includes sampling noise. These simulations establish no classification
+threshold for that SD.
 
 State expectations using comparable data or known subgroups before fitting.
 Inspect the patient plot against cell counts, counts by direction and the
@@ -36,6 +43,10 @@ an interval with warnings. With at least 20, use descriptive summaries
 for a wide interval and add a caution for a narrow interval. These are
 qualitative recommendations. A small observed SD can arise by chance.
 
+A zero estimate of between-patient variance, low I² or a non-significant
+Q test cannot establish homogeneity in a small cohort. Passing the minimum
+count and width checks does not guarantee coverage.
+
 ## Evidence and timing
 
 The completed count simulation contains 293 generating conditions and
@@ -45,14 +56,22 @@ Reporting floors of 2, 4 and 6 were registered illustrative comparisons.
 Selecting six as the software default, adding a warning below twenty, and
 choosing a width tolerance of 0.2 were development decisions made after
 examining the results. The later [validation protocol](https://doi.org/10.5281/zenodo.24979657)
-used a different set of designs. Formal runs began after local verification
-and before public deposit. No tested patient minimum satisfied the reporting
+used different designs. Formal runs began after local verification and before
+public deposit, a departure from the planned sequence. Of 90 comparison
+conditions, 86 met the reference precision criterion. All 126 validation
+conditions met it. At 4,000 cohorts per condition, the resulting 848,000
+cohorts comprise 344,000 for comparison and 504,000 for independent validation.
+The later 16,000 comparison cohorts were analysed separately. The post hoc
+analysis in Table S3J used 504,000 cohorts drawn from the original study,
+separate from the independent validation.
+
+No tested patient minimum satisfied the reporting
 requirements in every design. Among reports with at least six contributors,
 equal-patient t coverage was 93.7% at full width at most 0.20 and 98.6% above
 0.20 ([Data File 4](https://doi.org/10.5281/zenodo.25390936)). This post hoc
 comparison conditions on the observed width.
 
-With the primary cell cutoff of 30 and reporting floor of 6, 234 conditions
+In the original 293 conditions, with the primary cell cutoff of 30 and reporting floor of 6, 234 conditions
 produced at least one reported interval. Across those conditions, equal-t
 conditional coverage ranged from 81.76% to 96.78%; REML–HKSJ coverage ranged
 from 71.68% to 96.01%. The method targets differ, so these ranges are not a
