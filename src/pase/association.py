@@ -422,6 +422,7 @@ def associate(adata, anchor, target, patient_key, covariates=None, cell_mask=Non
                     interval_method="Student t" if aggregate == "equal" else "REML with classical HKSJ" if aggregate == "re_hksj" else "conditional empirical Bayes",
                     patient_id_order="first observed, then additional patient_ids")
     add_reporting(summary, patients, metadata, max_ci_width=max_ci_width,
+                  cochran_q=fits["fixed_z"].get("Q"),
                   minimum_relevant_effect=minimum_relevant_effect,
                   planning_sd=planning_sd, planning_power=planning_power,
                   planning_sd_source=planning_sd_source)

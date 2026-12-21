@@ -14,6 +14,9 @@
 | `standard_error`, `se_scale` | Standard error and its scale; Fisher summaries use z-scale uncertainty. |
 | `df` | Degrees of freedom used by the interval. |
 | `tau2` | Estimated between-patient variance on the Fisher-z scale; not applicable to equal-r summaries. |
+| `sd_r` | Sample SD (denominator J−1) of raw correlations of eligible patients before shrinkage, even below the reporting minimum. NaN for fewer than two. |
+| `i2` | Cochran Q-based I² as a percentage from 0 to 100. |
+| `q_pvalue` | Upper-tail chi-square P value for Cochran’s Q, with J−1 degrees of freedom. |
 | `status`, `reason` | Whether inference was returned and why it was withheld. |
 | `reporting_status`, `inference_available` | Descriptive, cohort-inferential or individual-EB reporting; availability refers only to cohort inference. |
 | `descriptive_mean_r`, `descriptive_median_r` | Unshrunk correlations among patients eligible for the selected method, even when inference is withheld. |
@@ -27,17 +30,29 @@ Status `reported` denotes a computed interval, not demonstrated reliability.
 `withheld_technical` means an interval was not mathematically estimable.
 `individual_estimates_only` marks EB mode.
 
-`reporting_status` uses `descriptive_only`, `inferential`,
-`inferential_with_warnings`, `individual_estimates_only` or
-`individual_estimates_with_warnings`. Even `inferential` does not certify
-calibration; `metadata["calibration_guaranteed"]` is always false.
+Version 1.2.1 uses `descriptive_only` for withheld results,
+`inferential_with_warnings` for available cohort intervals and
+`individual_estimates_with_warnings` for individual EB estimates. The
+new `heterogeneity_not_assessed` warning also applies when earlier versions
+returned `inferential`. Use `inference_available` to check cohort inference.
+`metadata["calibration_guaranteed"]` remains false.
+
+Only reported `re_hksj` and individual `eb` fits expose `tau2`, `i2`
+and `q_pvalue`. Other rows contain NaN in those fields. We use Cochran's Q
+with common-effect weights equal to the inverse Fisher sampling variances.
+The formula for `i2` is `100 * max(0, 1 - (J-1)/Q)`. At Q = 0 we report
+0% and a P value of 1 when the fit provides a result. The residual scale
+in HKSJ uses different weights. No diagnostic determines a reporting category.
+
+`metadata["reporting_policy"]["protocol_doi"]` changed from a single
+string to a list of two DOI strings in protocol order (2.0.0, 3.0).
 
 MDE status is `not_requested`, `withheld_policy`, `not_supported`,
 `numerical_failure` or `model_based_planning`. A planning result can be
 available with `inference_available=False` when the external planning inputs
 are usable but the observed-data interval is technically undefined.
 
-The principal warning codes are `below_min_patients`,
+The principal warning codes are `heterogeneity_not_assessed`, `below_min_patients`,
 `below_default_min_patients`, `small_cohort_calibration_warning`,
 `wide_interval`, `weighted_aggregation_assumptions`,
 `fisher_variance_approximation`, `eb_conditional_uncertainty`,

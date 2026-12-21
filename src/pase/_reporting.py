@@ -12,6 +12,10 @@ from scipy import optimize, stats
 
 DEFAULT_MIN_PATIENTS = 6
 SMALL_COHORT_WARNING_BELOW = 20
+HETEROGENEITY_NOTICE = (
+    "Box 1 heterogeneity categories are not evaluated automatically; "
+    "low observed spread does not establish homogeneity."
+)
 VALIDATION_SCOPE = (
     "A simulation-informed reporting policy, not a calibration guarantee. "
     "The default floor of six and warning below 20 eligible patients were chosen "
@@ -93,7 +97,7 @@ def _planning_mde(n_patients, sd, alpha, power):
     return mde
 
 
-def add_reporting(summary, patients, metadata, *, max_ci_width,
+def add_reporting(summary, patients, metadata, *, cochran_q, max_ci_width,
                   minimum_relevant_effect, planning_sd, planning_power,
                   planning_sd_source):
     """Annotate, without changing, already fitted method-specific results."""
@@ -172,6 +176,19 @@ def add_reporting(summary, patients, metadata, *, max_ci_width,
                     warn("model_based_power_warning",
                          "Under the supplied planning model, the relevant effect is smaller than the MDE.")
 
+    # Use the selected method's eligible raw r values, including in EB mode.
+    # The descriptive spread includes within-patient sampling variation.
+    sd_r = np.nan
+    if count >= 2:
+        sd_r = 0.0 if np.all(effects == effects[0]) else float(effects.std(ddof=1))
+    i2 = q_pvalue = np.nan
+    if reported or individual:
+        if method != "equal" and cochran_q is not None and np.isfinite(cochran_q):
+            # Cochran's common-effect Q, not the HKSJ residual scale.
+            df = count - 1
+            i2 = 100.0 * (1.0 - df / cochran_q) if cochran_q > df else 0.0
+            q_pvalue = float(stats.chi2.sf(cochran_q, df))
+        warn("heterogeneity_not_assessed", HETEROGENEITY_NOTICE)
     summary["warning_codes"] = tuple(codes)
     if reported:
         summary["reporting_status"] = "inferential_with_warnings" if codes else "inferential"
@@ -179,6 +196,7 @@ def add_reporting(summary, patients, metadata, *, max_ci_width,
         summary["reporting_status"] = "individual_estimates_with_warnings" if codes else "individual_estimates_only"
     else:
         summary["reporting_status"] = "descriptive_only"
+    summary.update(sd_r=sd_r, i2=i2, q_pvalue=q_pvalue)
     metadata.update(
         calibration_guaranteed=False, validation_scope=VALIDATION_SCOPE,
         warning_codes=list(codes), max_ci_width=max_ci_width,
@@ -197,7 +215,9 @@ def add_reporting(summary, patients, metadata, *, max_ci_width,
             "custom_min_patients": floor != DEFAULT_MIN_PATIENTS,
             "small_cohort_warning_below": SMALL_COHORT_WARNING_BELOW,
             "width_tolerance": max_ci_width,
-            "protocol_doi": "10.5281/zenodo.24010816",
+            "protocol_doi": ["10.5281/zenodo.24010816", "10.5281/zenodo.24979657"],
+            "heterogeneity_classified": False,
+            "i2_unit": "percent",
             "policy_basis": "simulation-informed reporting defaults and configurable width tolerance",
         },
     )

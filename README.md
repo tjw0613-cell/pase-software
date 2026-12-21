@@ -8,20 +8,20 @@ for installation, the API and the statistical meaning of each parameter.
 ## Installation
 
 Use Python 3.10 or later in a fresh environment. Install the published release
-from [PyPI](https://pypi.org/project/pase-framework/1.2.0/).
+from [PyPI](https://pypi.org/project/pase-framework/1.2.1/).
 
 Windows PowerShell:
 
 ```powershell
 python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install pase-framework==1.2.0
+.\.venv\Scripts\python.exe -m pip install pase-framework==1.2.1
 ```
 
 macOS or Linux:
 
 ```bash
 python3 -m venv .venv
-.venv/bin/python -m pip install pase-framework==1.2.0
+.venv/bin/python -m pip install pase-framework==1.2.1
 ```
 
 These commands run Python directly from the new environment.
@@ -29,7 +29,7 @@ These commands run Python directly from the new environment.
 The distribution is named **pase-framework**, but the Python import is `pase`.
 The unrelated audio package named `pase` on PyPI uses the same import name;
 do not install both in one environment. The
-[v1.2.0 release](https://github.com/tjw0613-cell/pase-software/releases/tag/v1.2.0)
+[v1.2.1 release](https://github.com/tjw0613-cell/pase-software/releases/tag/v1.2.1)
 is also available on GitHub. For development, clone this repository and use
 `python -m pip install -e ".[test]"`.
 
@@ -56,7 +56,7 @@ Run it with `.\.venv\Scripts\python.exe quickstart.py` on Windows or
 and patient table and saves a forest plot as `association.pdf`.
 
 The example uses four genes from the bundled GSE234933 teaching dataset.
-The [tutorial notebook](https://github.com/tjw0613-cell/pase-software/blob/v1.2.0/examples/gse234933_quickstart.ipynb)
+The [tutorial notebook](https://github.com/tjw0613-cell/pase-software/blob/v1.2.1/examples/gse234933_quickstart.ipynb)
 uses the manuscript's 15-gene score on the same subset. For the complete
 cohort analyses, use the [RNA workflow](https://github.com/tjw0613-cell/pase-reproducibility/tree/main/workflows/rna).
 See the [quick-start guide](https://pase-software.readthedocs.io/en/latest/quickstart.html)
@@ -80,7 +80,7 @@ genes. `associate` does not normalize raw counts.
 | `standardize_before_mask` | `True` uses all input cells with complete expression in each patient as the standardization reference. `False` uses the mask-selected cells. |
 
 For the gated manuscript analysis, supply the ungated myeloid population as
-the input and pass the detection gate as `cell_mask`. In version 1.2.0 the
+the input and pass the detection gate as `cell_mask`. Since version 1.2.0 the
 module score uses the same reference population in the ungated and gated fits
 by default. Set `standardize_before_mask=False` to recover the masked-score
 behavior of PASE 1.1.x. This option changes only the scaling of masked gene
@@ -118,12 +118,23 @@ threshold, PASE returns observed patient correlations, descriptive summaries
 and exclusion reasons, but withholds inferential estimates, intervals and
 P values. An explicit lower threshold is allowed and recorded as an override.
 
-Reported inference receives a small-cohort warning below 20 eligible patients
+Reported cohort inference receives a small-cohort warning below 20 eligible patients
 and a precision warning when the full correlation-scale interval is wider
 than `max_ci_width=0.2`. Warnings retain the interval. The patient boundaries
 are result-informed reporting choices, and 0.2 is a configurable practical
 tolerance; none guarantees calibrated coverage. See the
 [reporting policy and its evidence](https://pase-software.readthedocs.io/en/latest/reporting-policy.html).
+
+**Assess heterogeneity before interpreting an interval.** Version 1.2.1 adds
+`sd_r`, the sample SD of eligible raw patient correlations. Fisher-based
+summaries also give `i2` (percent) and `q_pvalue` (Cochran's Q test)
+alongside `tau2`. The new `heterogeneity_not_assessed` warning accompanies
+every reported cohort interval and individual EB result. PASE leaves the
+qualitative categories in Box 1 to the analyst. For example, with eight
+contributors and opposing patient effects, PASE can return a t interval
+with warnings even when Box 1 recommends descriptive summaries alone.
+Inspect the patient plot, direction counts and prior evidence for subgroups.
+Low observed dispersion can occur by chance.
 
 For the equal-patient mean, an externally specified `planning_sd` enables a
 model-based minimum detectable effect (MDE). Record its origin with
@@ -135,6 +146,9 @@ power, and is not provided for Fisher or EB targets.
 
 The [reproduction repository](https://github.com/tjw0613-cell/pase-reproducibility)
 contains figure commands and the full 15-gene RNA workflow.
+Use a separate environment with PASE 1.2.0 for the
+[archived workflow](https://github.com/tjw0613-cell/pase-reproducibility/tree/workflow-v3.0.1),
+which checks the software version. Version 1.2.1 changes reporting only.
 The [public API example](https://github.com/tjw0613-cell/pase-reproducibility/blob/main/workflows/h/public_api_example.py)
 recreates the manuscript's RNA associations from the prepared cohort caches.
 Use the [workflow instructions](https://github.com/tjw0613-cell/pase-reproducibility/tree/main/workflows/h)
@@ -144,6 +158,8 @@ to download the GEO data, build those caches and run the comparison.
   the design archived before the formal simulations.
 - [Core results and reproducibility materials](https://doi.org/10.5281/zenodo.24015713):
   the subsequent code and results archive, including PASE 1.1.0.
+- [Additional protocol 3.0](https://doi.org/10.5281/zenodo.24979657) and
+  [validation results](https://doi.org/10.5281/zenodo.25390936).
 - Supplementary Data S1 contains the detection-matched gene analysis.
   Supplementary Data S2 contains the unequal-yield native count benchmark.
 
@@ -152,13 +168,13 @@ for the scope of each workflow and the software test commands.
 
 ## Citation
 
-For this code, cite the authors, PASE software version **1.2.0**, and its
-[release URL](https://github.com/tjw0613-cell/pase-software/releases/tag/v1.2.0).
+For this code, cite the authors, PASE software version **1.2.1**, and its
+[release URL](https://github.com/tjw0613-cell/pase-software/releases/tag/v1.2.1).
 Machine-readable author information is in
-[CITATION.cff](https://github.com/tjw0613-cell/pase-software/blob/v1.2.0/CITATION.cff).
+[CITATION.cff](https://github.com/tjw0613-cell/pase-software/blob/v1.2.1/CITATION.cff).
 
 Code is distributed under the MIT License. The real-data example retains its
 source attribution and third-party terms; see
-[THIRD_PARTY_DATA.md](https://github.com/tjw0613-cell/pase-software/blob/v1.2.0/THIRD_PARTY_DATA.md).
+[THIRD_PARTY_DATA.md](https://github.com/tjw0613-cell/pase-software/blob/v1.2.1/THIRD_PARTY_DATA.md).
 Report software problems through [GitHub Issues](https://github.com/tjw0613-cell/pase-software/issues).
 

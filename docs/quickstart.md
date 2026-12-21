@@ -7,14 +7,14 @@ Windows PowerShell:
 
 ```powershell
 python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install "pase-framework[tutorial]==1.2.0"
+.\.venv\Scripts\python.exe -m pip install "pase-framework[tutorial]==1.2.1"
 ```
 
 macOS or Linux:
 
 ```bash
 python3 -m venv .venv
-.venv/bin/python -m pip install "pase-framework[tutorial]==1.2.0"
+.venv/bin/python -m pip install "pase-framework[tutorial]==1.2.1"
 ```
 
 The package distribution is `pase-framework`; the Python module is `pase`.
@@ -42,7 +42,7 @@ This is an interface example using real cells, not a full-cohort analysis.
 The four-gene target demonstrates module input; the revised manuscript's main
 biological analysis uses a separately sourced 15-gene signature.
 
-Download [the tutorial notebook](https://github.com/tjw0613-cell/pase-software/blob/v1.2.0/examples/gse234933_quickstart.ipynb)
+Download [the tutorial notebook](https://github.com/tjw0613-cell/pase-software/blob/v1.2.1/examples/gse234933_quickstart.ipynb)
 into the working directory, then open it with JupyterLab:
 
 ```powershell
@@ -61,7 +61,10 @@ is separate; its inputs and computing requirements are larger.
 
 ## Inspect reporting warnings
 
-The teaching subset has eight donors. Its small-cohort warning is expected.
+The teaching subset has eight donors. Expect both the small-cohort warning
+and `heterogeneity_not_assessed`. Inspect `result.summary()` for the
+sample SD (`sd_r`) and direction counts. Box 1 leaves the reporting
+decision to you when heterogeneity is marked or uncertain.
 Check `result.metadata["warnings"]` and the eligible patient count rather than
 treating a computed interval as proof of reliability. The default reporting
 floor is six eligible patients; the warning boundary is twenty.

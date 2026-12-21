@@ -6,10 +6,10 @@ These defaults are result-informed reporting choices, not validated guarantees.
 
 | Condition | Default behavior |
 |---|---|
-| Fewer than 6 eligible patients | Retain observed patient correlations, exclusion reasons, descriptive mean/median and direction counts. Withhold inferential estimates, intervals and P values, including EB shrinkage intervals. |
+| Fewer than 6 eligible patients | Retain observed patient correlations, exclusion reasons, descriptive mean, median, sample SD and direction counts. Withhold inferential estimates, intervals and P values, including EB shrinkage intervals. |
 | 6–19 eligible patients | Permit mathematically estimable inference and add a small-cohort warning. |
 | 20 or more eligible patients | Permit mathematically estimable inference; calibration remains conditional on the method and data assumptions. |
-| Full correlation-scale interval width exceeds 0.2 | Retain the interval and add a precision warning. |
+| Full correlation-scale cohort interval width exceeds 0.2 | Retain the interval and add a precision warning. |
 | Planning MDE exceeds the minimum relevant effect | Add a model-based planning-power warning. |
 
 `min_patients` is configurable, with a mathematical minimum of two. An explicit
@@ -17,6 +17,24 @@ value below six is flagged as an override. `max_ci_width` sets a practical
 precision tolerance; `None` disables that check. Selecting intervals on their
 observed width would change the reported subset, so a width warning does not
 remove an interval. All results retain `calibration_guaranteed=False` in metadata.
+
+## Interpreting the warnings
+
+The software checks the contributor count and full interval width. The analyst
+assesses heterogeneity. Since 1.2.1, every reported cohort interval and every
+set of individual EB estimates carries `heterogeneity_not_assessed`, including
+results from 20 or more contributors. This warning indicates that PASE has
+not classified the cohort. No SD, variance, I² or Q threshold selects a
+column in Box 1 or suppresses a result.
+
+State expectations using comparable data or known subgroups before fitting.
+Inspect the patient plot against cell counts, counts by direction and the
+observed SD. If prior information is absent or conflicts with the data,
+use the guidance for marked heterogeneity. With 6–19 contributors, report
+descriptive summaries alone in this case, even when the software returns
+an interval with warnings. With at least 20, use descriptive summaries
+for a wide interval and add a caution for a narrow interval. These are
+qualitative recommendations. A small observed SD can arise by chance.
 
 ## Evidence and timing
 
@@ -26,7 +44,13 @@ before those formal runs as [protocol 2.0.0](https://doi.org/10.5281/zenodo.2401
 Reporting floors of 2, 4 and 6 were registered illustrative comparisons.
 Selecting six as the software default, adding a warning below twenty, and
 choosing a width tolerance of 0.2 were development decisions made after
-examining the results. They have not undergone independent confirmation.
+examining the results. The later [validation protocol](https://doi.org/10.5281/zenodo.24979657)
+used a different set of designs. Formal runs began after local verification
+and before public deposit. No tested patient minimum satisfied the reporting
+requirements in every design. Among reports with at least six contributors,
+equal-patient t coverage was 93.7% at full width at most 0.20 and 98.6% above
+0.20 ([Data File 4](https://doi.org/10.5281/zenodo.25390936)). This post hoc
+comparison conditions on the observed width.
 
 With the primary cell cutoff of 30 and reporting floor of 6, 234 conditions
 produced at least one reported interval. Across those conditions, equal-t
@@ -42,7 +66,7 @@ evidence, not the statistical adequacy of the chosen reporting rules.
 
 The formal main workflow used a fixed 15-gene outcome and depth-only
 adjustment. Other choices of genes, covariates, normalization and cell masks
-can change coverage. PASE 1.2.0 defaults to standardizing before applying
+can change coverage. PASE 1.2.x defaults to standardizing before applying
 `cell_mask`, the order used in the manuscript's gated analysis.
 
 ## Planning MDE

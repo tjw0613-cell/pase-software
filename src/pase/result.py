@@ -31,6 +31,9 @@ class AssociationResult:
         cohort estimate, confidence interval or P value in this table.
         ``inference_available`` refers to cohort inference; EB uncertainty is
         conditional. Descriptive fields refer to method-eligible raw effects.
+        ``sd_r`` is their sample SD. For reported Fisher-based fits, ``i2``
+        is a percentage and ``q_pvalue`` is the upper-tail P value for
+        Cochran's Q. Users assess the Box 1 categories.
         ``warning_codes`` and ``reporting_status`` qualify available estimates;
         no status certifies calibration. MDE fields are model-based planning.
         """
@@ -97,6 +100,7 @@ class AssociationResult:
         if has_summary or has_individual:
             codes = self._summary.get("warning_codes", ())
             labels_by_code = {
+                "heterogeneity_not_assessed": "assess heterogeneity",
                 "below_default_min_patients": "expert override",
                 "small_cohort_calibration_warning": "small cohort",
                 "wide_interval": "wide interval",

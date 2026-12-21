@@ -8,11 +8,13 @@ scripts and the inputs used by those scripts.
 
 | Material | Where to find it | What it covers |
 |---|---|---|
+| PASE 1.2.1 reporting update | [GitHub release](https://github.com/tjw0613-cell/pase-software/releases/tag/v1.2.1) and [PyPI](https://pypi.org/project/pase-framework/1.2.1/) | Adds the sample SD, Fisher diagnostics and a reminder to assess heterogeneity. Keep the archived workflow in a separate 1.2.0 environment. |
+| Additional validation | [Protocol 3.0](https://doi.org/10.5281/zenodo.24979657) and [data files](https://doi.org/10.5281/zenodo.25390936) | Independent designs for assessing the reporting rules. |
 | PASE 1.2.0 software | [GitHub release](https://github.com/tjw0613-cell/pase-software/releases/tag/v1.2.0) and [PyPI](https://pypi.org/project/pase-framework/1.2.0/) | The reusable API and teaching dataset. The public API supports the manuscript's reference population and score-then-gate order. |
 | Simulation protocol 2.0.0 | [Zenodo 24010816](https://doi.org/10.5281/zenodo.24010816) | The design archived before the formal simulations. |
 | Core results and reproduction materials | [Zenodo 24015713](https://doi.org/10.5281/zenodo.24015713) | The subsequent software and results deposit; it includes PASE 1.1.0. |
 | Full 15-gene RNA analyses | [RNA workflow](https://github.com/tjw0613-cell/pase-reproducibility/tree/main/workflows/rna) | Input downloads, signature source, preprocessing, fitting and result comparisons for the three cohorts. |
-| Public API reproduction | [Example script](https://github.com/tjw0613-cell/pase-reproducibility/blob/main/workflows/h/public_api_example.py) and [workflow instructions](https://github.com/tjw0613-cell/pase-reproducibility/tree/main/workflows/h) | Compares the public API with archived patient effects and cohort summaries using caches built from the GEO data. |
+| Public API reproduction | [Example script](https://github.com/tjw0613-cell/pase-reproducibility/blob/workflow-v3.0.1/workflows/h/public_api_example.py) and [workflow instructions](https://github.com/tjw0613-cell/pase-reproducibility/tree/workflow-v3.0.1/workflows/h) | Compares the public API with archived patient effects and cohort summaries using caches built from the GEO data. |
 | Supplementary Data S1 and S2 | Files accompanying the revised manuscript | Detection-matched gene controls and the unequal-yield native count benchmark. These later analyses are not in the core-results DOI above. |
 
 The four-gene README example demonstrates the interface. The notebook uses

@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.2.1
+
+- Added `sd_r` for raw eligible patient correlations, and `i2` (percent)
+  and `q_pvalue` alongside `tau2` for reported Fisher-based results.
+- Added `heterogeneity_not_assessed` to every returned cohort interval
+  and individual EB result. Previously unflagged cohort results now have
+  `reporting_status="inferential_with_warnings"`. PASE leaves the qualitative
+  judgment to users. Eligibility, estimators and interval calculations are unchanged.
+- Changed `reporting_policy.protocol_doi` from a single string to a list
+  of two DOI strings, covering the original and validation protocols.
+
 ## 1.2.0
 
 - Added `standardize_before_mask` to `associate()`. The default estimates
